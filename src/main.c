@@ -2,8 +2,8 @@
 #include "gpio.h"
 #include "kernel.h"
 
-uint32_t task1_stack[KERNEL_STACK_SIZE];
-uint32_t task2_stack[KERNEL_STACK_SIZE];
+uint32_t task1_stack[KERNEL_STACK_SIZE] __attribute__((aligned(8)));
+uint32_t task2_stack[KERNEL_STACK_SIZE] __attribute__((aligned(8)));
 
 void task1(void) {
     while (1) {

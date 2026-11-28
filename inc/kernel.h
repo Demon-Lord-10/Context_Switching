@@ -18,7 +18,8 @@ typedef enum {
     TASK_STATE_READY = 0,
     TASK_STATE_RUNNING,
     TASK_STATE_BLOCKED,
-    TASK_STATE_SUSPENDED
+    TASK_STATE_SUSPENDED,
+    TASK_STATE_TERMINATED                   /* Task completed; never scheduled again */
 } task_state_t;
 
 typedef void (*task_func_t)(void);
@@ -30,8 +31,7 @@ typedef void (*task_func_t)(void);
  * ============================================================================ */
 typedef struct tcb {
     volatile uint32_t *sp;          /**< Offset 0x00: Saved Process Stack Pointer (PSP) */
-    struct tcb        *next;        /**< Pointer to next TCB (round-robin circular list) */
-    uint32_t           id;          /**< Task ID number */
+    uint32_t           id;          /**< Task ID number (0, 1, 2...) */
     task_state_t       state;       /**< Current execution state */
 } tcb_t;
 
@@ -42,12 +42,13 @@ void kernel_init(uint32_t cpu_freq_hz);
 int  kernel_add_task(task_func_t task, uint32_t *stack_buffer, uint32_t stack_words);
 void kernel_start(void);
 void kernel_yield(void);
+void kernel_task_exit(void);
 uint32_t kernel_get_ticks(void);
 
 /* ============================================================================
  * Core Exception Handlers
  * ============================================================================ */
-void SysTick_Handler(void);
+void Systick_Handler(void);
 void PendSV_Handler(void);
 
 #endif /* KERNEL_H */
